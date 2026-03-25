@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade School Feasibility Calculator — GSD Learning Systems</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #1a2332;
+  --card: #243447;
+  --border: #2d4a63;
+  --accent: #4FC3F7;
+  --accent-dim: rgba(79,195,247,0.15);
+  --text: #e8eef4;
+  --text-muted: #8ba3b8;
+  --red: #ef5350;
+  --amber: #FFA726;
+  --green: #66BB6A;
+  --yellow: #FFF176;
+  --radius: 8px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+html { font-size: 15px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ===== LAYOUT ===== */
+.app-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-header h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+.app-header .brand { font-size: 0.78rem; color: var(--text-muted); }
+.header-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 56px);
+}
+
+/* Input panel */
+.input-panel {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Results panel */
+.results-panel {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.field { margin-bottom: 10px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.field input,
+.field select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.88rem;
+  padding: 7px 10px;
+  font-family: var(--font);
+  transition: border-color 0.15s;
+}
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79,195,247,0.2);
+}
+.field select option { background: #1a2332; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 13px;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:hover { opacity: 0.88; }
+.btn:active { transform: scale(0.97); }
+.btn-accent { background: var(--accent); color: #0d1821; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-red { background: rgba(239,83,80,0.15); color: var(--red); border: 1px solid rgba(239,83,80,0.3); }
+
+/* ===== SVG SCORE BADGE ===== */
+.score-section {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.score-badge-wrap { position: relative; flex-shrink: 0; }
+.score-badge-wrap svg { display: block; }
+.score-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -42%);
+  text-align: center;
+  pointer-events: none;
+}
+.score-label .score-num {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.score-label .score-txt {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.score-verdict {
+  flex: 1;
+  min-width: 180px;
+}
+.score-verdict .verdict-label {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.score-verdict .verdict-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ===== STAT GRID ===== */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.stat-item {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.stat-item .stat-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat-item .stat-lbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ===== REVENUE TABLE ===== */
+.rev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.rev-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.rev-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(45,74,99,0.5);
+}
+.rev-table tr.row-red td { color: var(--red); }
+.rev-table tr.row-yellow td { color: var(--yellow); }
+.rev-table tr.row-green td { color: var(--green); }
+.rev-table tr:last-child td { border-bottom: none; }
+
+/* ===== RISK FLAGS ===== */
+.flags-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.flag-red { background: rgba(239,83,80,0.15); border: 1px solid rgba(239,83,80,0.35); color: #ff8a80; }
+.flag-amber { background: rgba(255,167,38,0.13); border: 1px solid rgba(255,167,38,0.35); color: #ffcc80; }
+.flag-green { background: rgba(102,187,106,0.13); border: 1px solid rgba(102,187,106,0.35); color: #a5d6a7; }
+
+/* ===== ACCREDITATION CARD ===== */
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.acc-item {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+}
+.acc-item.active {
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+}
+.acc-item .acc-name { font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.acc-item.active .acc-name { color: var(--accent); }
+.acc-item .acc-time { font-size: 0.72rem; color: var(--text-muted); }
+
+/* ===== BREAKEVEN BAR ===== */
+.be-bar-wrap { margin-top: 8px; }
+.be-bar-bg {
+  background: var(--bg);
+  border-radius: 4px;
+  height: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.be-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+.be-bar-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ===== SCENARIO CONTROLS ===== */
+.scenario-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.scenario-row select {
+  flex: 1;
+  min-width: 120px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.82rem;
+  padding: 6px 8px;
+  font-family: var(--font);
+}
+
+/* ===== FOOTER ===== */
+.app-footer {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .input-panel { border-right: none; border-bottom: 1px solid var(--border); }
+  .app-header { padding: 10px 16px; }
+  .input-panel, .results-panel { padding: 14px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  body { background: #fff !important; color: #111 !important; font-size: 11pt; }
+  .app-header, .header-controls, .input-panel .scenario-row,
+  .btn, .field input, .field select { display: none !important; }
+  .main-layout { grid-template-columns: 1fr !important; display: block; }
+  .input-panel { display: none !important; }
+  .results-panel { padding: 0; }
+  .card { background: #fff !important; border: 1px solid #ccc !important; color: #111 !important; break-inside: avoid; margin-bottom: 12pt; }
+  .card-title { color: #1a4b7a !important; }
+  .stat-item { background: #f5f5f5 !important; }
+  .stat-item .stat-val { color: #1a4b7a !important; }
+  .acc-item { background: #f5f5f5 !important; }
+  .acc-item.active { background: #e3f2fd !important; border-color: #1a4b7a !important; }
+  .acc-item .acc-name { color: #1a4b7a !important; }
+  .be-bar-bg { background: #eee !important; }
+  .app-footer { color: #555 !important; background: #fff !important; border-top: 1px solid #ccc !important; }
+  .score-badge-wrap svg text { fill: #111 !important; }
+  .score-label .score-num { color: #111 !important; }
+  .rev-table th { color: #555 !important; }
+  .rev-table tr.row-red td { color: #c62828 !important; }
+  .rev-table tr.row-green td { color: #2e7d32 !important; }
+  .rev-table tr.row-yellow td { color: #f57f17 !important; }
+  a { color: #1a4b7a !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <h1>Trade School Feasibility Calculator</h1>
+    <div class="brand">GSD Learning Systems — Institutional Planning Toolkit</div>
+  </div>
+  <div class="header-controls">
+    <button class="btn btn-ghost" id="btnPrint" title="Print Report">&#128438; Print</button>
+    <button class="btn btn-ghost" id="btnExport" title="Export JSON">&#8659; Export JSON</button>
+    <button class="btn btn-ghost" id="btnReset" title="Reset to Defaults">&#8635; Reset</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <!-- ===== INPUT PANEL ===== -->
+  <aside class="input-panel" aria-label="Calculator Inputs">
+
+    <!-- Scenario management -->
+    <div class="card">
+      <div class="card-title">Scenarios</div>
+      <div class="scenario-row">
+        <select id="scenarioSelect" aria-label="Load saved scenario">
+          <option value="">— Load Scenario —</option>
+        </select>
+        <button class="btn btn-accent" id="btnSave">Save</button>
+        <button class="btn btn-red" id="btnDeleteScenario">Delete</button>
+      </div>
+    </div>
+
+    <!-- Program Setup -->
+    <div class="card">
+      <div class="card-title">Program Setup</div>
+      <div class="field">
+        <label for="programName">Program Name</label>
+        <input type="text" id="programName" value="Plumbing Technology" aria-label="Program Name">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="stateSelect">State</label>
+          <select id="stateSelect" aria-label="State"></select>
+        </div>
+        <div class="field">
+          <label for="cityInput">City</label>
+          <input type="text" id="cityInput" value="New Braunfels" aria-label="City">
+        </div>
+      </div>
+      <div class="field">
+        <label for="programType">Program Type</label>
+        <select id="programType" aria-label="Program Type">
+          <option value="Plumbing">Plumbing</option>
+          <option value="HVAC/R">HVAC/R</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Welding">Welding</option>
+          <option value="Medical Assisting">Medical Assisting</option>
+          <option value="Surgical Technology">Surgical Technology</option>
+          <option value="Radiologic Technology">Radiologic Technology</option>
+          <option value="Dental Assisting">Dental Assisting</option>
+          <option value="Cosmetology">Cosmetology</option>
+          <option value="Culinary Arts">Culinary Arts</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Market Inputs -->
+    <div class="card">
+      <div class="card-title">Market</div>
+      <div class="field">
+        <label for="metroPop">Metro Population</label>
+        <input type="number" id="metroPop" value="80000" min="0" step="1000" aria-label="Metro Population">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="competitors">Competitors (30 mi)</label>
+          <input type="number" id="competitors" value="2" min="0" step="1" aria-label="Competitors within 30 miles">
+        </div>
+        <div class="field">
+          <label for="accreditor">Target Accreditor</label>
+          <select id="accreditor" aria-label="Target Accreditor">
+            <option value="ACCSC" selected>ACCSC</option>
+            <option value="ABHES">ABHES</option>
+            <option value="CAAHEP">CAAHEP</option>
+            <option value="JRCERT">JRCERT</option>
+            <option value="ACEN">ACEN</option>
+            <option value="COE">COE</option>
+            <option value="State Only">State Approval Only</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Inputs -->
+    <div class="card">
+      <div class="card-title">Financials</div>
+      <div class="field">
+        <label for="startupCapital">Startup Capital ($)</label>
+        <input type="number" id="startupCapital" value="350000" min="0" step="5000" aria-label="Startup Capital">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tuition">Annual Tuition/Student ($)</label>
+          <input type="number" id="tuition" value="14500" min="0" step="500" aria-label="Annual Tuition per Student">
+        </div>
+        <div class="field">
+          <label for="programLength">Program Length (mo)</label>
+          <input type="number" id="programLength" value="12" min="1" step="1" aria-label="Program Length in Months">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cohortSize">Max Cohort Size</label>
+          <input type="number" id="cohortSize" value="20" min="1" step="1" aria-label="Max Cohort Size">
+        </div>
+        <div class="field">
+          <label for="cohortsPerYear">Cohorts/Year</label>
+          <input type="number" id="cohortsPerYear" value="2" min="1" step="1" aria-label="Cohorts per Year">
+        </div>
+      </div>
+      <div class="field">
+        <label for="facilityCost">Facility Cost/mo ($)</label>
+        <input type="number" id="facilityCost" value="4500" min="0" step="100" aria-label="Facility Cost per Month">
+      </div>
+      <div class="field">
+        <label for="staffCost">Staff Cost/mo ($)</label>
+        <input type="number" id="staffCost" value="18000" min="0" step="500" aria-label="Staff Cost per Month">
+      </div>
+      <div class="field">
+        <label for="otherCost">Other Fixed Costs/mo ($)</label>
+        <input type="number" id="otherCost" value="3500" min="0" step="100" aria-label="Other Fixed Costs per Month">
+      </div>
+    </div>
+
+    <!-- Enrollment Projections -->
+    <div class="card">
+      <div class="card-title">Enrollment Projections</div>
+      <div class="field">
+        <label for="rate1">Year 1 Enrollment Rate (%)</label>
+        <input type="number" id="rate1" value="60" min="0" max="100" step="5" aria-label="Year 1 Enrollment Rate">
+      </div>
+      <div class="field">
+        <label for="rate2">Year 2 Enrollment Rate (%)</label>
+        <input type="number" id="rate2" value="80" min="0" max="100" step="5" aria-label="Year 2 Enrollment Rate">
+      </div>
+      <div class="field">
+        <label for="rate3">Year 3 Enrollment Rate (%)</label>
+        <input type="number" id="rate3" value="90" min="0" max="100" step="5" aria-label="Year 3 Enrollment Rate">
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ===== RESULTS PANEL ===== -->
+  <main class="results-panel" aria-label="Feasibility Results">
+
+    <!-- Feasibility Score -->
+    <div class="card">
+      <div class="card-title">Feasibility Score</div>
+      <div class="score-section">
+        <div class="score-badge-wrap">
+          <svg id="scoreSvg" width="140" height="140" viewBox="0 0 140 140" aria-label="Feasibility score badge" role="img">
+            <circle cx="70" cy="70" r="56" fill="none" stroke="#2d4a63" stroke-width="12"/>
+            <circle id="scoreArc" cx="70" cy="70" r="56" fill="none" stroke="#4FC3F7" stroke-width="12"
+              stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"
+              transform="rotate(-90 70 70)"/>
+          </svg>
+          <div class="score-label">
+            <div class="score-num" id="scoreNum">—</div>
+            <div class="score-txt">/ 100</div>
+          </div>
+        </div>
+        <div class="score-verdict">
+          <div class="verdict-label" id="verdictLabel">—</div>
+          <div class="verdict-desc" id="verdictDesc">Adjust inputs to see your feasibility analysis.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Break-Even Analysis -->
+    <div class="card">
+      <div class="card-title">Break-Even Analysis</div>
+      <div class="stat-grid" id="beStats"></div>
+      <div class="be-bar-wrap">
+        <div class="be-bar-bg">
+          <div class="be-bar-fill" id="beBarFill" style="width:0%;background:var(--accent)"></div>
+        </div>
+        <div class="be-bar-label">
+          <span>Break-even rate</span>
+          <span id="beBarPct">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-Year Revenue Table -->
+    <div class="card">
+      <div class="card-title">3-Year Revenue Projection</div>
+      <div style="overflow-x:auto">
+        <table class="rev-table" aria-label="3-Year Revenue Projection">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Students</th>
+              <th>Gross Revenue</th>
+              <th>Operating Costs</th>
+              <th>Net Income</th>
+            </tr>
+          </thead>
+          <tbody id="revTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Risk Flags -->
+    <div class="card">
+      <div class="card-title">Risk Flags</div>
+      <div class="flags-wrap" id="flagsWrap">
+        <span style="color:var(--text-muted);font-size:0.82rem">No flags triggered.</span>
+      </div>
+    </div>
+
+    <!-- Accreditation Timeline -->
+    <div class="card">
+      <div class="card-title">Accreditation Timeline</div>
+      <div class="acc-grid" id="accGrid"></div>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div class="card">
+      <div class="card-title">Score Breakdown</div>
+      <div id="scoreBreakdown" style="display:flex;flex-direction:column;gap:8px;font-size:0.83rem;"></div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="app-footer">
+  Built by <strong>GSD Learning Systems</strong> · <a href="https://gsdlearningsystems.com" style="color:var(--accent)">gsdlearningsystems.com</a> · For planning purposes only.
+</footer>
+
+<script>
+// ===== CONSTANTS =====
+const STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+
+const ACC_DATA = {
+  "ACCSC":  { label:"ACCSC",  timeline:"12–18 mo",  months:[12,18]  },
+  "ABHES":  { label:"ABHES",  timeline:"18–24 mo",  months:[18,24]  },
+  "CAAHEP": { label:"CAAHEP", timeline:"24–36 mo",  months:[24,36]  },
+  "JRCERT": { label:"JRCERT", timeline:"24–36 mo",  months:[24,36]  },
+  "ACEN":   { label:"ACEN",   timeline:"24–48 mo",  months:[24,48]  },
+  "COE":    { label:"COE",    timeline:"12–18 mo",  months:[12,18]  },
+  "State Only": { label:"State Only", timeline:"6–12 mo", months:[6,12] }
+};
+
+const HIGH_DEMAND = ["Plumbing","HVAC/R","Electrical","Medical Assisting"];
+
+const DEFAULTS = {
+  programName: "Plumbing Technology",
+  state: "Texas",
+  city: "New Braunfels",
+  programType: "Plumbing",
+  metroPop: 80000,
+  competitors: 2,
+  accreditor: "ACCSC",
+  startupCapital: 350000,
+  tuition: 14500,
+  programLength: 12,
+  cohortSize: 20,
+  cohortsPerYear: 2,
+  facilityCost: 4500,
+  staffCost: 18000,
+  otherCost: 3500,
+  rate1: 60,
+  rate2: 80,
+  rate3: 90
+};
+
+// ===== INIT STATE DROPDOWN =====
+(function initStates() {
+  const sel = document.getElementById('stateSelect');
+  STATES.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    if (s === 'Texas') o.selected = true;
+    sel.appendChild(o);
+  });
+})();
+
+// ===== INIT ACCREDITATION GRID =====
+(function initAccGrid() {
+  const grid = document.getElementById('accGrid');
+  Object.entries(ACC_DATA).forEach(([key, val]) => {
+    const div = document.createElement('div');
+    div.className = 'acc-item';
+    div.id = 'acc-' + key.replace(/\s/g,'_');
+    div.innerHTML = `<div class="acc-name">${val.label}</div><div class="acc-time">${val.timeline}</div>`;
+    grid.appendChild(div);
+  });
+})();
+
+// ===== HELPERS =====
+const fmt = n => Number.isFinite(n) ? n.toLocaleString('en-US', {maximumFractionDigits:0}) : '—';
+const fmtD = n => Number.isFinite(n) ? '$' + n.toLocaleString('en-US', {maximumFractionDigits:0}) : '—';
+const fmtP = n => Number.isFinite(n) ? n.toFixed(1) + '%' : '—';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function getInputs() {
+  return {
+    programName:   document.getElementById('programName').value.trim() || 'Program',
+    state:         document.getElementById('stateSelect').value,
+    city:          document.getElementById('cityInput').value.trim(),
+    programType:   document.getElementById('programType').value,
+    metroPop:      parseFloat(document.getElementById('metroPop').value) || 0,
+    competitors:   parseFloat(document.getElementById('competitors').value) || 0,
+    accreditor:    document.getElementById('accreditor').value,
+    startupCapital:parseFloat(document.getElementById('startupCapital').value) || 0,
+    tuition:       parseFloat(document.getElementById('tuition').value) || 0,
+    programLength: parseFloat(document.getElementById('programLength').value) || 12,
+    cohortSize:    parseFloat(document.getElementById('cohortSize').value) || 1,
+    cohortsPerYear:parseFloat(document.getElementById('cohortsPerYear').value) || 1,
+    facilityCost:  parseFloat(document.getElementById('facilityCost').value) || 0,
+    staffCost:     parseFloat(document.getElementById('staffCost').value) || 0,
+    otherCost:     parseFloat(document.getElementById('otherCost').value) || 0,
+    rate1:         parseFloat(document.getElementById('rate1').value) || 0,
+    rate2:         parseFloat(document.getElementById('rate2').value) || 0,
+    rate3:         parseFloat(document.getElementById('rate3').value) || 0
+  };
+}
+
+function calculate(inp) {
+  const maxAnnualStudents = inp.cohortsPerYear * inp.cohortSize;
+  const monthlyFixed = inp.facilityCost + inp.staffCost + inp.otherCost;
+  const annualFixed = monthlyFixed * 12;
+  const beStudents = inp.tuition > 0 ? annualFixed / inp.tuition : Infinity;
+  const beRate = maxAnnualStudents > 0 ? (beStudents / maxAnnualStudents) * 100 : Infinity;
+
+  // Months to profitability simulation (up to 60 months)
+  let cumRevenue = 0, cumCosts = 0;
+  let monthsToProfit = null;
+  const revenuePerStudentPerMonth = inp.tuition / Math.max(inp.programLength, 1);
+  const studentsInYear = [
+    Math.round(maxAnnualStudents * inp.rate1 / 100),
+    Math.round(maxAnnualStudents * inp.rate2 / 100),
+    Math.round(maxAnnualStudents * inp.rate3 / 100)
+  ];
+
+  for (let m = 1; m <= 60; m++) {
+    const yr = m <= 12 ? 0 : m <= 24 ? 1 : 2;
+    const s = studentsInYear[Math.min(yr, 2)];
+    const monthRevenue = s * revenuePerStudentPerMonth;
+    cumRevenue += monthRevenue;
+    cumCosts += monthlyFixed + (m === 1 ? inp.startupCapital : 0);
+    if (monthsToProfit === null && cumRevenue >= cumCosts) {
+      monthsToProfit = m;
+    }
+  }
+
+  // 3-Year projections
+  const years = [1, 2, 3].map((y, i) => {
+    const rate = [inp.rate1, inp.rate2, inp.rate3][i] / 100;
+    const students = Math.round(maxAnnualStudents * rate);
+    const grossRevenue = students * inp.tuition;
+    const opCosts = annualFixed;
+    const net = grossRevenue - opCosts;
+    return { year: y, students, grossRevenue, opCosts, net };
+  });
+
+  // Feasibility Score
+  const runway18mo = monthlyFixed * 18;
+  let capScore = runway18mo > 0 ? clamp((inp.startupCapital / runway18mo) * 25, 0, 25) : 25;
+
+  const satRatio = inp.metroPop > 0 ? (inp.competitors * 10000) / inp.metroPop : 999;
+  const satScore = clamp(20 * (1 - satRatio / 2), 0, 20);
+
+  let beScore = 0;
+  if (beRate <= 70) beScore = 25;
+  else if (beRate <= 85) beScore = 15;
+  else beScore = 0;
+
+  const demandScore = HIGH_DEMAND.includes(inp.programType) ? 15 : 8;
+
+  const y3net = years[2].net;
+  const y3Score = y3net > 10000 ? 15 : y3net >= 0 ? 8 : 0;
+
+  const total = Math.round(capScore + satScore + beScore + demandScore + y3Score);
+
+  return {
+    maxAnnualStudents, monthlyFixed, annualFixed,
+    beStudents, beRate, monthsToProfit,
+    years, satRatio,
+    score: total,
+    breakdown: { capScore, satScore, beScore, demandScore, y3Score, runway18mo }
+  };
+}
+
+// ===== RENDER =====
+function render() {
+  const inp = getInputs();
+  const res = calculate(inp);
+
+  // --- Break-Even Stats ---
+  const beStats = document.getElementById('beStats');
+  beStats.innerHTML = `
+    <div class="stat-item"><div class="stat-val">${fmt(res.maxAnnualStudents)}</div><div class="stat-lbl">Max Annual Students</div></div>
+    <div class="stat-item"><div class="stat-val">${fmtD(res.annualFixed)}</div><div class="stat-lbl">Annual Fixed Costs</div></div>
+    <div class="stat-item"><div class="stat-val">${fmt(Math.ceil(res.beStudents))}</div><div class="stat-lbl">Break-Even Students</div></div>
+    <div class="stat-item"><div class="stat-val">${fmtP(res.beRate)}</div><div class="stat-lbl">Break-Even Rate</div></div>
+    <div class="stat-item"><div class="stat-val">${res.monthsToProfit ? res.monthsToProfit + ' mo' : '>60 mo'}</div><div class="stat-lbl">Months to Profitability</div></div>
+    <div class="stat-item"><div class="stat-val">${fmtD(res.monthlyFixed)}</div><div class="stat-lbl">Monthly Fixed Costs</div></div>
+  `;
+
+  // Break-even bar
+  const beBarFill = document.getElementById('beBarFill');
+  const beBarPct = document.getElementById('beBarPct');
+  const pct = clamp(res.beRate, 0, 100);
+  beBarFill.style.width = pct + '%';
+  beBarFill.style.background = res.beRate <= 70 ? 'var(--green)' : res.beRate <= 85 ? 'var(--amber)' : 'var(--red)';
+  beBarPct.textContent = fmtP(res.beRate);
+
+  // --- Revenue Table ---
+  const tbody = document.getElementById('revTableBody');
+  tbody.innerHTML = '';
+  res.years.forEach(y => {
+    const tr = document.createElement('tr');
+    let cls = '';
+    if (y.net < 0) cls = 'row-red';
+    else if (y.net <= 10000) cls = 'row-yellow';
+    else cls = 'row-green';
+    tr.className = cls;
+    tr.innerHTML = `
+      <td><strong>Year ${y.year}</strong></td>
+      <td>${fmt(y.students)}</td>
+      <td>${fmtD(y.grossRevenue)}</td>
+      <td>${fmtD(y.opCosts)}</td>
+      <td>${fmtD(y.net)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // --- Risk Flags ---
+  const flagsWrap = document.getElementById('flagsWrap');
+  const flags = [];
+  const runway12 = res.monthlyFixed * 12;
+  if (inp.startupCapital < runway12) {
+    flags.push({ cls:'flag-red', icon:'🔴', text:'Undercapitalized' });
+  }
+  if (res.satRatio > 1.5) {
+    flags.push({ cls:'flag-red', icon:'🔴', text:'Saturated Market' });
+  }
+  if (res.beRate > 75) {
+    flags.push({ cls:'flag-amber', icon:'🟡', text:'Tight Break-Even' });
+  }
+  if (['CAAHEP','JRCERT','ACEN'].includes(inp.accreditor)) {
+    flags.push({ cls:'flag-amber', icon:'🟡', text:'Long Accreditation Path' });
+  }
+  if (HIGH_DEMAND.includes(inp.programType)) {
+    flags.push({ cls:'flag-green', icon:'🟢', text:'High Demand Program' });
+  }
+  if (flags.length === 0) {
+    flagsWrap.innerHTML = '<span style="color:var(--text-muted);font-size:0.82rem">No flags triggered.</span>';
+  } else {
+    flagsWrap.innerHTML = flags.map(f =>
+      `<span class="flag-pill ${f.cls}">${f.icon} ${f.text}</span>`
+    ).join('');
+  }
+
+  // --- Accreditation Grid highlight ---
+  Object.keys(ACC_DATA).forEach(key => {
+    const el = document.getElementById('acc-' + key.replace(/\s/g,'_'));
+    if (el) el.className = 'acc-item' + (key === inp.accreditor ? ' active' : '');
+  });
+
+  // --- Score Badge ---
+  const score = res.score;
+  let scoreColor, verdictLabel, verdictDesc;
+  if (score >= 80) {
+    scoreColor = '#66BB6A'; verdictLabel = '✅ STRONG';
+    verdictDesc = 'This program shows strong financial and market fundamentals. Proceed with detailed planning.';
+  } else if (score >= 65) {
+    scoreColor = '#4FC3F7'; verdictLabel = '🔵 VIABLE';
+    verdictDesc = 'Conditions are generally favorable. Address any flagged risks before committing capital.';
+  } else if (score >= 40) {
+    scoreColor = '#FFA726'; verdictLabel = '⚠️ CAUTION';
+    verdictDesc = 'Significant risk factors identified. Revisit financial model and market assumptions before proceeding.';
+  } else {
+    scoreColor = '#ef5350'; verdictLabel = '🛑 HIGH RISK';
+    verdictDesc = 'Multiple critical risk factors present. Do not proceed without substantially improving key metrics.';
+  }
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreNum').style.color = scoreColor;
+  document.getElementById('verdictLabel').textContent = verdictLabel;
+  document.getElementById('verdictLabel').style.color = scoreColor;
+  document.getElementById('verdictDesc').textContent = verdictDesc;
+
+  const arc = document.getElementById('scoreArc');
+  const circumference = 2 * Math.PI * 56; // 351.86
+  const dashOffset = circumference * (1 - score / 100);
+  arc.style.strokeDashoffset = dashOffset;
+  arc.style.stroke = scoreColor;
+
+  // --- Score Breakdown ---
+  const bd = res.breakdown;
+  const breakdownEl = document.getElementById('scoreBreakdown');
+  const rows = [
+    { label: 'Capital Adequacy', pts: bd.capScore, max: 25, detail: `$${fmt(inp.startupCapital)} vs $${fmt(Math.round(bd.runway18mo))} (18-mo runway)` },
+    { label: 'Market Saturation', pts: bd.satScore, max: 20, detail: `Ratio: ${res.satRatio.toFixed(3)} (lower=better)` },
+    { label: 'Break-Even Achievability', pts: bd.beScore, max: 25, detail: `Break-even rate: ${fmtP(res.beRate)}` },
+    { label: 'Program Demand', pts: bd.demandScore, max: 15, detail: HIGH_DEMAND.includes(inp.programType) ? 'High-demand trade' : 'Moderate demand' },
+    { label: 'Year 3 Profitability', pts: bd.y3Score, max: 15, detail: `Y3 net: ${fmtD(res.years[2].net)}` }
+  ];
+  breakdownEl.innerHTML = rows.map(r => {
+    const pct = (r.pts / r.max) * 100;
+    const barColor = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--accent)' : pct >= 25 ? 'var(--amber)' : 'var(--red)';
+    return `
+      <div style="display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--bg);border-radius:6px;">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-weight:600">${r.label}</span>
+            <span style="color:${barColor};font-weight:700">${Math.round(r.pts)} / ${r.max}</span>
+          </div>
+          <div style="background:var(--card);border-radius:3px;height:6px;overflow:hidden;">
+            <div style="width:${clamp(pct,0,100)}%;height:100%;background:${barColor};border-radius:3px;transition:width 0.3s"></div>
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:3px">${r.detail}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ===== LIVE UPDATES =====
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('input', render);
+});
+
+// ===== CONTROLS =====
+document.getElementById('btnReset').addEventListener('click', () => {
+  const d = DEFAULTS;
+  document.getElementById('programName').value = d.programName;
+  document.getElementById('stateSelect').value = d.state;
+  document.getElementById('cityInput').value = d.city;
+  document.getElementById('programType').value = d.programType;
+  document.getElementById('metroPop').value = d.metroPop;
+  document.getElementById('competitors').value = d.competitors;
+  document.getElementById('accreditor').value = d.accreditor;
+  document.getElementById('startupCapital').value = d.startupCapital;
+  document.getElementById('tuition').value = d.tuition;
+  document.getElementById('programLength').value = d.programLength;
+  document.getElementById('cohortSize').value = d.cohortSize;
+  document.getElementById('cohortsPerYear').value = d.cohortsPerYear;
+  document.getElementById('facilityCost').value = d.facilityCost;
+  document.getElementById('staffCost').value = d.staffCost;
+  document.getElementById('otherCost').value = d.otherCost;
+  document.getElementById('rate1').value = d.rate1;
+  document.getElementById('rate2').value = d.rate2;
+  document.getElementById('rate3').value = d.rate3;
+  render();
+});
+
+document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  const inp = getInputs();
+  const res = calculate(inp);
+  const data = {
+    meta: { exported: new Date().toISOString(), tool: 'GSD Trade School Feasibility Calculator' },
+    inputs: inp,
+    results: {
+      maxAnnualStudents: res.maxAnnualStudents,
+      annualFixedCosts: res.annualFixed,
+      breakEvenStudents: res.beStudents,
+      breakEvenRate: res.beRate,
+      monthsToProfit: res.monthsToProfit,
+      feasibilityScore: res.score,
+      yearlyProjections: res.years
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `feasibility-${inp.programName.replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ===== SCENARIOS =====
+function getSavedScenarios() {
+  try { return JSON.parse(localStorage.getItem('gsd_scenarios') || '{}'); } catch { return {}; }
+}
+function saveScenarios(obj) {
+  localStorage.setItem('gsd_scenarios', JSON.stringify(obj));
+}
+function refreshScenarioDropdown() {
+  const sel = document.getElementById('scenarioSelect');
+  const current = sel.value;
+  const scenarios = getSavedScenarios();
+  sel.innerHTML = '<option value="">— Load Scenario —</option>';
+  Object.keys(scenarios).sort().forEach(name => {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = name;
+    if (name === current) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+document.getElementById('btnSave').addEventListener('click', () => {
+  const name = prompt('Scenario name:', getInputs().programName);
+  if (!name || !name.trim()) return;
+  const scenarios = getSavedScenarios();
+  scenarios[name.trim()] = getInputs();
+  saveScenarios(scenarios);
+  refreshScenarioDropdown();
+  document.getElementById('scenarioSelect').value = name.trim();
+});
+
+document.getElementById('scenarioSelect').addEventListener('change', function() {
+  if (!this.value) return;
+  const scenarios = getSavedScenarios();
+  const d = scenarios[this.value];
+  if (!d) return;
+  Object.entries(d).forEach(([key, val]) => {
+    const el = document.getElementById(
+      key === 'state' ? 'stateSelect' :
+      key === 'programName' ? 'programName' :
+      key === 'city' ? 'cityInput' :
+      key === 'programType' ? 'programType' :
+      key === 'metroPop' ? 'metroPop' :
+      key === 'competitors' ? 'competitors' :
+      key === 'accreditor' ? 'accreditor' :
+      key === 'startupCapital' ? 'startupCapital' :
+      key === 'tuition' ? 'tuition' :
+      key === 'programLength' ? 'programLength' :
+      key === 'cohortSize' ? 'cohortSize' :
+      key === 'cohortsPerYear' ? 'cohortsPerYear' :
+      key === 'facilityCost' ? 'facilityCost' :
+      key === 'staffCost' ? 'staffCost' :
+      key === 'otherCost' ? 'otherCost' :
+      key === 'rate1' ? 'rate1' :
+      key === 'rate2' ? 'rate2' :
+      key === 'rate3' ? 'rate3' : null
+    );
+    if (el) el.value = val;
+  });
+  render();
+});
+
+document.getElementById('btnDeleteScenario').addEventListener('click', () => {
+  const sel = document.getElementById('scenarioSelect');
+  if (!sel.value) return;
+  if (!confirm(`Delete scenario "${sel.value}"?`)) return;
+  const scenarios = getSavedScenarios();
+  delete scenarios[sel.value];
+  saveScenarios(scenarios);
+  refreshScenarioDropdown();
+});
+
+// ===== INIT =====
+refreshScenarioDropdown();
+render();
+</script>
+</body>
+</html>
